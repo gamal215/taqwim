@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تقويم — هجري وميلادي وقبطي ومواسم الزراعة</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+  :root { --ink:#23201d; --soft:#6b645c; --line:#e5dfd7; --bg:#fbfaf7; --accent:#7a5a1e; --chip:#f6efe0; --today:#fff3cf; --occ:#e6f1e3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); line-height:1.8; }
+  main { max-width:940px; margin:0 auto; padding:40px 24px 80px; }
+  h1 { font-size:2.1rem; margin:0 0 4px; } h2 { font-size:1.25rem; margin:26px 0 10px; }
+  .sub { color:var(--soft); margin:0 0 22px; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:18px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; }
+  label { display:block; font-size:.85rem; color:var(--soft); margin-bottom:4px; }
+  input,select { font:inherit; font-size:1.1rem; padding:6px 10px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); }
+  button { font:inherit; font-size:1.05rem; padding:8px 20px; border-radius:9px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--accent); }
+  .big { font-size:1.9rem; margin-top:10px; } .big small { color:var(--soft); font-size:1rem; }
+  table.cal { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .cal th { font-weight:700; padding:6px 0; border-bottom:2px solid var(--line); font-size:.95rem; }
+  .cal td { border:1px solid var(--line); height:64px; vertical-align:top; padding:3px 8px; }
+  .cal td .h { font-size:1.35rem; font-weight:700; } .cal td .g { color:var(--soft); font-size:.8rem; }
+  .cal td.today { background:var(--today); } .cal td.occ { background:var(--occ); }
+  .cal td .o { font-size:.7rem; color:#2f5f2a; line-height:1.2; }
+  table.occ { width:100%; border-collapse:collapse; } .occ td, .occ th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; }
+  .meta { color:var(--soft); font-size:.9rem; }
+  .top { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  table.t { width:100%; border-collapse:collapse; } .t td,.t th { border-bottom:1px solid var(--line); padding:6px 8px; text-align:right; vertical-align:top; font-size:1rem; }
+  .src { font-size:.72rem; background:var(--chip); color:var(--accent); border-radius:8px; padding:0 7px; margin-inline-start:4px; white-space:nowrap; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; }
+  .cardx { border:1px solid var(--line); border-radius:12px; padding:10px 14px; background:#fffdf8; }
+  .cardx b { font-size:1.15rem; } .cardx p { margin:4px 0; font-size:.98rem; }
+  .note { background:#fff8e6; border:1px solid #efe0b4; border-radius:10px; padding:8px 12px; margin:10px 0; font-size:.98rem; }
+  .obs { color:var(--soft); }
+  ol.srcs { font-size:.95rem; padding-inline-start:22px; } ol.srcs a { color:var(--accent); word-break:break-all; }
+  @media print { .noprint { display:none; } body { background:#fff; } }
+</style>
+<main>
+  <div class="top"><div><h1>تقويم</h1>
+  <p class="sub">هجري وميلادي وقبطي لدروس الدين والاجتماعيات: تحويل في الاتجاهين، وشبكة الشهر الهجري، ومناسبات السنة الهجرية، والشهور القبطية ومواسم الزراعة المصرية، وعطلات وأعياد السنة. التحويل من المتصفح نفسه بلا جداول مضمّنة وبلا خادم، وكل معلومة زراعية أو رسمية منسوبة لمصدرها في آخر الصفحة.</p></div>
+  <div class="noprint"><label for="fontpick">الخط</label><select id="fontpick"></select></div></div>
+
+  <div class="panel noprint">
+    <div class="row">
+      <div><label>تاريخ ميلادي</label><input type="date" id="g"></div>
+      <button id="g2h">حوّل إلى هجري</button>
+      <div style="width:18px"></div>
+      <div><label>يوم هجري</label><input type="number" id="hd" min="1" max="30" style="width:80px"></div>
+      <div><label>شهر</label><select id="hm"></select></div>
+      <div><label>سنة</label><input type="number" id="hy" min="1300" max="1500" style="width:100px"></div>
+      <button id="h2g">حوّل إلى ميلادي</button>
+      <div><label>إزاحة الرؤية المحلية (أيام)</label><select id="off"><option value="-1">−١: الشهر يتأخر يومًا عن أم القرى</option><option value="0" selected>٠: أم القرى كما هي</option><option value="1">+١: الشهر يتقدم يومًا</option></select></div>
+    </div>
+    <div class="big" id="res"></div>
+  </div>
+
+  <div class="panel">
+    <div class="row noprint"><button class="ghost" id="prev">الشهر السابق</button><button class="ghost" id="next">الشهر التالي</button></div>
+    <h2 id="mtitle"></h2>
+    <div id="grid"></div>
+  </div>
+
+  <div class="panel">
+    <h2 id="otitle"></h2>
+    <div id="occ"></div>
+  </div>
+  <div class="panel" id="copt">
+    <h2>الشهور القبطية ومواسم الزراعة</h2>
+    <div class="row noprint"><div><label>السنة القبطية</label><input type="number" id="cy" min="1620" max="1816" style="width:100px"></div><span id="cyg" class="meta"></span></div>
+    <div id="seasons" style="margin-top:12px"></div>
+    <div id="cmonths" style="margin-top:12px"></div>
+    <h2>مناسبات زراعية</h2><div id="agri"></div>
+  </div>
+
+  <div class="panel" id="hol">
+    <h2>العطلات والأعياد الرسمية</h2>
+    <div class="row noprint"><div><label>السنة الميلادية</label><input type="number" id="hy2" min="1901" max="2099" style="width:100px"></div></div>
+    <div id="hols" style="margin-top:10px"></div>
+    <div class="note">القائمة من قرار وزير العمل ٢٩٤ لسنة ٢٠٢٥. الأعياد الهجرية من أم القرى بإزاحتك، وشم النسيم من حساب الفصح القبطي. لا تتضمن قرارات ترحيل الإجازة التي يصدرها مجلس الوزراء كل سنة (مثلًا نقلها إلى الخميس)، ولا تواريخ العام الدراسي لأنها تُعلن بقرار سنوي من الوزارة ولم أجد مصدرًا ثابتًا أثبّتها منه. ضع تواريخك في «مناسباتي» أدناه.</div>
+    <h2>مناسباتي</h2>
+    <div class="row noprint"><div><label>التاريخ</label><input type="date" id="mdate"></div><div><label>الاسم</label><input id="mname" style="min-width:240px"></div><button id="madd">أضف</button></div>
+    <div id="mine"></div><p class="meta">تُحفظ في متصفحك فقط.</p>
+  </div>
+
+  <div class="panel"><h2>المصادر والحدود</h2>
+    <ol class="srcs" id="srcs"></ol>
+    <p class="meta">أم القرى تقويم حسابي؛ إعلان الرؤية المحلي قد يخالفه بيوم (في المقارنة المنشورة: ١٣ من ١٥ تاريخًا متطابقة، واثنان يتأخران يومًا في مصر ويصلحهما −١). المناسبات الهجرية بتواريخها المعتادة للتعليم وليست حكمًا شرعيًا. التواريخ القبطية بالحساب وتوافق تقويم المتصفح. المعلومات الزراعية من مصادر صحفية وجامعية وليست نشرة إرشادية رسمية؛ اتبع الإرشاد الزراعي الحكومي في العمل الفعلي.</p></div>
+  <p class="meta">معاملات الرابط:</p>
+  <code dir="ltr" style="display:block;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 12px">?date=2026-12-01&off=0&cy=1743&hy2=2026&font=0</code>
+</main>
+<script src="../dist/taqwim.js"></script>
+<script src="../fonts/picker.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const T = Taqwim;
+const N = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+T.HIJRI_MONTHS.forEach((n, i) => { const o = document.createElement('option'); o.value = i + 1; o.textContent = n; $('hm').appendChild(o); });
+const off = () => +$('off').value;
+let view = { y: 1448, m: 6 }, today = null, hl = null;
+const gtxt = (dt) => `${T.WEEKDAYS[dt.getUTCDay()]} ${N(dt.getUTCDate())} ${T.GREG_MONTHS[dt.getUTCMonth()]} ${N(dt.getUTCFullYear())}م`;
+const htxt = (h) => `${T.WEEKDAYS[h.weekday]} ${N(h.d)} ${T.HIJRI_MONTHS[h.m - 1]} ${N(h.y)}هـ`;
+function drawCal() {
+  const g = T.monthGrid(view.y, view.m, off());
+  $('mtitle').textContent = `${T.HIJRI_MONTHS[view.m - 1]} ${N(view.y)}هـ ، ${N(g.len)} يومًا`;
+  const occ = T.OCCASIONS.filter((o) => o.m === view.m);
+  let h = '<table class="cal"><tr>' + T.WEEKDAYS.map((w) => `<th>${w}</th>`).join('') + '</tr>';
+  for (const w of g.weeks) {
+    h += '<tr>' + w.map((c) => {
+      if (!c) return '<td></td>';
+      const iso = `${c.gy}-${String(c.gm).padStart(2, '0')}-${String(c.gd).padStart(2, '0')}`;
+      const o = occ.find((x) => x.d === c.hd);
+      return `<td class="${iso === today ? 'today' : ''} ${o ? 'occ' : ''}"><div class="h">${N(c.hd)}</div><div class="g">${N(c.gd)} ${T.GREG_MONTHS[c.gm - 1]}</div>${o ? `<div class="o">${o.name}</div>` : ''}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('grid').innerHTML = h + '</table>';
+  const oc = T.occasionsOf(view.y, off());
+  $('otitle').textContent = `مناسبات سنة ${N(view.y)}هـ`;
+  $('occ').innerHTML = '<table class="occ"><tr><th>المناسبة</th><th>هجري</th><th>ميلادي</th></tr>' + oc.map((o) => {
+    const g = new Date(o.gregorian + 'T12:00:00Z');
+    return `<tr><td>${o.name}</td><td>${N(o.d)} ${T.HIJRI_MONTHS[o.m - 1]}</td><td>${gtxt(g)}</td></tr>`;
+  }).join('') + '</table>';
+}
+function g2h() {
+  const [y, m, d] = $('g').value.split('-').map(Number);
+  const dt = T.utcDate(y, m, d); const h = T.toHijri(dt, off());
+  today = $('g').value; view = { y: h.y, m: h.m }; $('hd').value = h.d; $('hm').value = h.m; $('hy').value = h.y;
+  const c = T.toCoptic(dt); $('res').innerHTML = `${gtxt(dt)} <small>يوافق</small> ${htxt(h)} <small>و</small> ${N(c.d)} ${T.COPTIC_MONTHS[c.m - 1]} ${N(c.y)}ق`; drawCal();
+}
+function h2g() {
+  const y = +$('hy').value, m = +$('hm').value, d = +$('hd').value;
+  const g = T.fromHijri(y, m, d, off());
+  if (!g) { $('res').textContent = 'هذا اليوم غير موجود في ذلك الشهر'; return; }
+  view = { y, m }; today = T.isoOf(g);
+  const c = T.toCoptic(g); $('res').innerHTML = `${N(d)} ${T.HIJRI_MONTHS[m - 1]} ${N(y)}هـ <small>يوافق</small> ${gtxt(g)} <small>و</small> ${N(c.d)} ${T.COPTIC_MONTHS[c.m - 1]} ${N(c.y)}ق`; drawCal();
+}
+const step = (k) => { let { y, m } = view; m += k; if (m > 12) { m = 1; y++; } if (m < 1) { m = 12; y--; } view = { y, m }; drawCal(); };
+$('g2h').onclick = g2h; $('h2g').onclick = h2g;
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('off').onchange = () => ($('res').textContent ? g2h() : drawCal());
+const q = new URLSearchParams(location.search);
+if (q.get('off')) $('off').value = q.get('off');
+const now = new Date();
+$('g').value = q.get('date') || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+// الأقواس العادية تنقلب في النص العربي المختلط: نبدلها بـ « » في كل ما يُعرض
+const fixP = (root) => {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest('code,script,style,.srcs a')) continue;
+    if (/[()]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\(/g, '«').replace(/\)/g, '»');
+  }
+};
+new MutationObserver(() => fixP(document.querySelector('main'))).observe(document.querySelector('main'), { childList: true, subtree: true });
+g2h();
+
+// ---- القبطي والزراعة ----
+const SRC = Object.fromEntries(T.SOURCES.map((x, i) => [x.id, { n: i + 1, ...x }]));
+const tags = (str) => str.split(',').map((id) => `<a class="src" href="#src-${id}">${N(SRC[id].n)}</a>`).join('');
+const dshort = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${N(d)} ${T.GREG_MONTHS[m - 1]} ${N(y)}`; };
+function drawCopt() {
+  const cy = +$('cy').value;
+  $('cyg').textContent = `من ${dshort(T.isoOf(T.toutStart(cy)))} إلى ${dshort(T.isoOf(new Date(T.toutStart(cy + 1).getTime() - 86400000)))}`;
+  $('seasons').innerHTML = '<div class="cards">' + T.SEASONS.map((s) => `<div class="cardx"><b>${s.name}</b>${tags(s.src)}<p>${s.when}</p><p>${s.crops}</p>${s.note ? `<p class="obs">${s.note}</p>` : ''}</div>`).join('') + '</div>' +
+    T.SEASON_NOTES.map((n) => `<div class="note">${n.text}${tags(n.src)}</div>`).join('');
+  const st = T.copticMonthStarts(cy);
+  $('cmonths').innerHTML = '<table class="t"><tr><th>الشهر</th><th>يبدأ</th><th>المثل الشعبي</th><th>العمل الزراعي والموسم</th></tr>' + st.map((x) => {
+    const i = T.COPTIC_INFO[x.m - 1];
+    return `<tr><td><b>${x.name}</b><br><span class="obs">${N(x.length)} يومًا</span></td><td>${dshort(x.start)}</td><td>${i.proverb || ''}</td><td>${i.farm || i.meaning}${tags(i.src)}</td></tr>`;
+  }).join('') + '</table>';
+  $('agri').innerHTML = '<table class="t"><tr><th>المناسبة</th><th>القبطي</th><th>الميلادي</th><th>ملاحظة</th></tr>' + T.AGRI_OCCASIONS.map((o) => `<tr><td>${o.name}</td><td>${N(o.d)} ${T.COPTIC_MONTHS[o.m - 1]}</td><td>${dshort(T.isoOf(T.fromCoptic(cy, o.m, o.d)))}</td><td>${o.note}${tags(o.src)}</td></tr>`).join('') + '</table>';
+}
+function drawHol() {
+  const y = +$('hy2').value;
+  const mine = JSON.parse((() => { try { return localStorage.getItem('taqwim-mine') || '[]'; } catch (e) { return '[]'; } })());
+  const rows = T.holidaysOf(y, off()).map((h) => ({ ...h })).concat(mine.filter((x) => x.date.startsWith(String(y))).map((x) => ({ date: x.date, name: x.name, kind: 'mine', weekday: new Date(x.date + 'T12:00:00Z').getUTCDay() }))).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const K = { fixed: 'ثابت', hijri: 'هجري', coptic: 'قبطي', mine: 'مناسبتي' };
+  $('hols').innerHTML = '<table class="t"><tr><th>اليوم</th><th>التاريخ</th><th>العطلة</th><th>النوع</th></tr>' + rows.map((h) => `<tr class="${h.obs ? 'obs' : ''}"><td>${T.WEEKDAYS[h.weekday]}</td><td>${dshort(h.date)}</td><td>${h.name}</td><td>${K[h.kind]}${h.kind === 'fixed' || h.kind === 'hijri' ? tags('decree') : ''}</td></tr>`).join('') + '</table>';
+  $('mine').innerHTML = mine.length ? '<table class="t">' + mine.map((x, i) => `<tr><td>${dshort(x.date)}</td><td>${x.name}</td><td class="noprint"><button class="ghost" data-i="${i}">حذف</button></td></tr>`).join('') + '</table>' : '';
+  $('mine').querySelectorAll('button').forEach((b) => b.onclick = () => { mine.splice(+b.dataset.i, 1); try { localStorage.setItem('taqwim-mine', JSON.stringify(mine)); } catch (e) {} drawHol(); });
+}
+$('madd').onclick = () => {
+  if (!$('mdate').value || !$('mname').value.trim()) return;
+  let mine = []; try { mine = JSON.parse(localStorage.getItem('taqwim-mine') || '[]'); } catch (e) {}
+  mine.push({ date: $('mdate').value, name: $('mname').value.trim() }); try { localStorage.setItem('taqwim-mine', JSON.stringify(mine)); } catch (e) {}
+  $('mname').value = ''; drawHol();
+};
+$('srcs').innerHTML = T.SOURCES.map((x) => `<li id="src-${x.id}">${x.title} (${x.kind}) — <a href="${x.url}" dir="ltr">${x.url.slice(0, 70)}…</a></li>`).join('');
+const ct = T.toCoptic(T.utcDate(...$('g').value.split('-').map(Number)));
+$('cy').value = q.get('cy') || ct.y; $('hy2').value = q.get('hy2') || $('g').value.slice(0, 4);
+$('cy').onchange = drawCopt; $('hy2').onchange = drawHol; $('off').addEventListener('change', drawHol);
+drawCopt(); drawHol(); fixP(document.querySelector('main'));
+</script>
