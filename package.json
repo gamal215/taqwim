@@ -1,0 +1,13 @@
+{
+  "name": "taqwim",
+  "version": "0.1.0",
+  "description": "تقويم — هجري وميلادي وقبطي مع مواسم الزراعة المصرية وعطلات السنة، يعمل دون اتصال",
+  "type": "module",
+  "main": "./dist/taqwim.js",
+  "files": ["fonts", "dist", "src", "test", "demo", "README.md", "LICENSE", "NOTICE", "CITATION.cff"],
+  "scripts": { "test": "node test/test.mjs && node test/test2.mjs && node test/heldout.mjs" },
+  "keywords": ["hijri", "calendar", "umalqura", "education", "offline"],
+  "author": "جمال أيمن",
+  "license": "Apache-2.0",
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
