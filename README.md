@@ -1,5 +1,8 @@
 # تقويم (taqwim)
 
+![Hijri, Gregorian and Coptic calendar converter with Egyptian holidays and agricultural seasons, in JavaScript. Offline demo, no dependencies. — نسخة تجريبية](assets/screenshot.png)
+
+
 هجري وميلادي وقبطي لدروس الدين والاجتماعيات، مع مواسم الزراعة المصرية وعطلات السنة، بلا خادم وبلا اتصال.
 
 - تحويل في الاتجاهين بين الميلادي والهجري، مع اسم اليوم والتاريخ **القبطي** المقابل.
